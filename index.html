@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Sample: Toy Story 5</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        toy: {
+                            blue: '#4db8ff',      
+                            yellow: '#ffd633',    
+                            red: '#ff4d4d',       
+                            green: '#33cc33',     
+                            wood: '#d2a679',      
+                            woodDark: '#8b5a2b'
+                        },
+                        tech: {
+                            dark: '#0f172a',      
+                            glow: '#38bdf8',      
+                            text: '#f8fafc',      
+                            muted: '#94a3b8'      
+                        }
+                    },
+                    fontFamily: {
+                        child: ['Fredoka One', 'cursive'],
+                        base: ['Nunito', 'sans-serif'],
+                        digital: ['Share Tech Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           DYNAMIC THEME ENGINE: TOY BOX vs TECH INVASION
+           ================================================================== */
+        
+        :root {
+            --bg-color: #4db8ff;
+            --bg-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><path d="M40,50 Q60,30 80,50 Q100,70 120,50 Q140,30 160,50 Q180,70 200,50 L200,100 L0,100 L0,50 Q20,70 40,50 Z" fill="%23ffffff" opacity="0.4"/></svg>');
+            --panel-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #ff4d4d;
+            --accent-glow: rgba(255, 77, 77, 0.4);
+            --border-color: #ffd633;
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --btn-text: #fff;
+            --font-display: 'Fredoka One', cursive;
+            --font-body: 'Nunito', sans-serif;
+            --border-radius: 2rem;
+            --btn-shadow: inset 0 -4px 0 rgba(0,0,0,0.2);
+        }
+
+        body.theme-tech {
+            --bg-color: #020617; 
+            --bg-image: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+            --panel-bg: rgba(15, 23, 42, 0.85); 
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8; 
+            --accent-glow: rgba(56, 189, 248, 0.6);
+            --border-color: #38bdf8;
+            --card-shadow: 0 10px 40px rgba(56, 189, 248, 0.15);
+            --btn-text: #020617;
+            --font-display: 'Share Tech Mono', monospace;
+            --font-body: 'Share Tech Mono', monospace;
+            --border-radius: 0.5rem;
+            --btn-shadow: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: var(--bg-image);
+            background-size: 300px 150px;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        body::after {
+            content: ''; position: fixed; inset: 0; pointer-events: none;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.1); transition: box-shadow 1.5s ease; z-index: 100;
+        }
+        body.theme-tech::after {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px; box-shadow: inset 0 0 150px rgba(56,189,248,0.2);
+        }
+
+        h1, .font-display { font-family: var(--font-display); letter-spacing: 1px; transition: font-family 0s 0.75s; }
+
+        /* --- WATERMARK --- */
+        .sample-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-family: 'Fredoka One', cursive;
+            font-size: 6rem;
+            color: rgba(255, 214, 51, 0.35); /* toy-yellow transparent */
+            -webkit-text-stroke: 3px rgba(255, 77, 77, 0.35); /* toy-red stroke */
+            z-index: 9999;
+            pointer-events: none;
+            user-select: none;
+            white-space: nowrap;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            transition: all 0.5s ease;
+        }
+        @media (min-width: 768px) {
+            .sample-watermark { font-size: 12rem; -webkit-text-stroke: 5px rgba(255, 77, 77, 0.35); }
+        }
+        body.theme-tech .sample-watermark {
+            font-family: 'Share Tech Mono', monospace;
+            color: rgba(56, 189, 248, 0.2);
+            -webkit-text-stroke: 0;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Component Styles */
+        .toy-panel {
+            background: var(--panel-bg); backdrop-filter: blur(12px);
+            border: 4px solid var(--border-color); box-shadow: var(--card-shadow);
+            border-radius: var(--border-radius); transition: all 1.5s ease;
+        }
+
+        .toy-btn {
+            background-color: var(--accent); color: var(--btn-text);
+            font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.05em;
+            box-shadow: var(--btn-shadow); transition: all 0.3s ease;
+            border-radius: var(--border-radius); border: 2px solid transparent;
+        }
+        .toy-btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 5px 15px var(--accent-glow); }
+        .toy-btn:active { transform: translateY(2px); box-shadow: none; }
+        
+        .toy-btn-outline {
+            background-color: transparent; color: var(--text-main);
+            border: 3px solid var(--accent); font-family: var(--font-display);
+            border-radius: var(--border-radius); transition: all 0.3s ease;
+        }
+        .toy-btn-outline:hover { background-color: var(--accent); color: var(--btn-text); }
+
+        .text-accent { color: var(--accent); transition: color 1.5s ease; }
+        .border-accent { border-color: var(--accent); transition: border-color 1.5s ease; }
+
+        /* Slide System */
+        .slide {
+            display: none; opacity: 0; width: 100%; height: 100%;
+            overflow-y: auto; position: relative; z-index: 10; padding: 1.5rem;
+        }
+        .slide.active { 
+            display: flex; flex-direction: column; 
+            animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; 
+        }
+        .page-content {
+            margin: auto; width: 100%; max-width: 950px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 3rem 1rem 8rem 1rem; text-align: center;
+        }
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        body.theme-tech .slide.active { animation: glitchIn 0.5s forwards; }
+        @keyframes glitchIn {
+            0% { opacity: 0; transform: translateX(-10px); filter: hue-rotate(90deg); }
+            50% { opacity: 0.5; transform: translateX(10px); filter: hue-rotate(-90deg); }
+            100% { opacity: 1; transform: translateX(0); filter: hue-rotate(0); }
+        }
+
+        /* Interactive Elements */
+        .wooden-block {
+            background-color: #fde68a; border: 4px solid #b45309; border-radius: 12px;
+            box-shadow: inset 0 0 20px rgba(180, 83, 9, 0.2), 6px 6px 0 rgba(180, 83, 9, 0.8);
+            position: relative; cursor: pointer; transition: all 0.2s;
+        }
+        body.theme-tech .wooden-block {
+            background-color: transparent; border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2), inset 0 0 15px rgba(56, 189, 248, 0.2);
+            border-radius: 4px;
+        }
+        .wooden-block:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 rgba(180, 83, 9, 0.8); }
+        body.theme-tech .wooden-block:active { transform: scale(0.98); box-shadow: 0 0 30px rgba(56, 189, 248, 0.5); }
+        
+        .reveal-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.4s ease; }
+        .wooden-block.open .reveal-content { max-height: 200px; opacity: 1; margin-top: 1rem; padding-top: 1rem; border-top: 2px dashed currentColor; }
+
+        /* Scale Minigame */
+        .scale-container { display: flex; align-items: flex-end; justify-content: center; height: 150px; border-bottom: 6px solid var(--text-main); position: relative; margin-bottom: 2rem;}
+        .scale-arm { width: 80%; height: 8px; background: var(--text-main); position: absolute; bottom: 50px; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: center; }
+        .scale-pivot { width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 40px solid var(--text-main); position: absolute; bottom: 0; }
+        .scale-plate { width: 100px; height: 10px; background: var(--border-color); position: absolute; top: -10px; border-radius: 5px; transition: all 0.5s; display: flex; justify-content: center;}
+        .scale-plate.left { left: 0; transform: translateY(0); }
+        .scale-plate.right { right: 0; transform: translateY(0); }
+        .scale-item { font-size: 3rem; position: absolute; bottom: 10px; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+        /* Tech Flash */
+        #tech-flash {
+            position: fixed; inset: 0; background: #38bdf8; z-index: 9999;
+            opacity: 0; pointer-events: none; display: none; mix-blend-mode: screen;
+        }
+        .tech-strike { display: block !important; animation: techAnim 1.5s forwards; }
+        @keyframes techAnim { 0% { opacity: 0; } 10% { opacity: 1; } 20% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; display: none; } }
+
+        /* Praise Pop-up Animation */
+        @keyframes popUpPraise {
+            0% { transform: translate(-50%, -50%) scale(0.2) rotate(-5deg); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1) rotate(2deg); opacity: 1; filter: drop-shadow(0 0 15px var(--accent)); }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; filter: drop-shadow(0 0 8px var(--accent)); }
+        }
+        .praise-anim { animation: popUpPraise 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    </style>
+</head>
+<body class="selection:bg-[var(--accent)] selection:text-white theme-toy">
+
+    <!-- SAMPLE WATERMARK -->
+    <div class="sample-watermark">SAMPLE</div>
+
+    <!-- TECH FLASH TRANSITION -->
+    <div id="tech-flash"></div>
+
+    <!-- PRAISE SYSTEM POPUP -->
+    <div id="praise-popup" class="fixed top-1/2 left-1/2 hidden text-accent font-black text-4xl md:text-6xl text-center z-[10000] drop-shadow-[0_10px_20px_rgba(0,0,0,0.2)] uppercase tracking-tighter w-full pointer-events-none transform -translate-x-1/2 -translate-y-1/2 font-display">
+        <span id="praise-text" class="bg-[var(--panel-bg)] px-8 py-4 border-4 border-accent rounded-3xl inline-block"></span>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="fixed top-0 left-0 w-full h-16 toy-panel rounded-none border-t-0 border-l-0 border-r-0 border-b-4 z-40 flex items-center justify-between px-4 md:px-6 transition-colors duration-1000">
+        <div class="flex items-center gap-2 md:gap-4">
+            <span class="text-3xl drop-shadow-md">🧸</span>
+            <h1 class="font-display font-black tracking-wide text-xl md:text-2xl accent-text uppercase hidden sm:block">Teacher's Guide</h1>
+            <span class="font-base text-xs font-bold tracking-widest border-2 border-current px-2 py-1 rounded-lg opacity-80 uppercase ml-2">Sample</span>
+        </div>
+        <div class="flex items-center gap-2 md:gap-4">
+            <!-- Praise System -->
+            <div class="flex items-center gap-1 md:gap-2 bg-[var(--text-main)]/5 border-2 border-[var(--border-color)] rounded-xl px-2 md:px-3 py-1 mr-1">
+                <span class="hidden lg:inline text-[10px] opacity-70 font-bold mr-1 uppercase tracking-widest">Praise:</span>
+                <button onclick="triggerPraise('TO INFINITY! 🚀')" class="text-lg md:text-xl hover:scale-125 transition-transform drop-shadow-sm" title="To Infinity!">🚀</button>
+                <button onclick="triggerPraise('YOU SAVED THE DAY! 🤠')" class="text-lg md:text-xl hover:scale-125 transition-transform drop-shadow-sm" title="Saved the Day!">🤠</button>
+                <button onclick="triggerPraise('SYSTEM UPDATED! 📱')" class="text-lg md:text-xl hover:scale-125 transition-transform drop-shadow-sm" title="System Updated!">📱</button>
+            </div>
+
+            <button onclick="toggleFullscreen()" class="font-base text-[10px] md:text-xs font-bold toy-btn-outline px-3 py-1.5 uppercase tracking-widest hidden md:block">
+                FULLSCREEN
+            </button>
+            <button onclick="toggleNotepad()" class="font-base text-[10px] md:text-xs font-bold toy-btn px-4 py-2 uppercase tracking-widest">
+                NOTES
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="pt-16 pb-16 w-full flex-1 relative flex flex-col z-10 overflow-hidden">
+        
+        <!-- PAGE 1: COVER -->
+        <section class="slide active">
+            <div class="page-content">
+                <div class="max-w-4xl mx-auto flex flex-col items-center">
+                    <span class="text-sm font-bold tracking-[0.2em] uppercase text-muted mb-4 border-2 border-[var(--border-color)] px-4 py-1 rounded-full bg-[var(--panel-bg)]">WOLFLIX Masterclass</span>
+                    <h1 class="text-6xl md:text-9xl font-display mb-2 text-accent drop-shadow-lg text-center" style="-webkit-text-stroke: 2px #fff;">TOY STORY 5</h1>
+                    <h2 class="text-2xl md:text-4xl font-bold font-display text-main mb-8 uppercase tracking-wide opacity-90 drop-shadow-md text-white text-center" style="-webkit-text-stroke: 1px #000;">Toys vs. Tech</h2>
+                    
+                    <div class="toy-panel p-8 mb-10 max-w-2xl border-b-8">
+                        <p class="text-xl md:text-2xl font-bold italic text-center">
+                            "Toys are for play. Tech is for everything."
+                        </p>
+                    </div>
+                    
+                    <button onclick="nextSlide()" class="toy-btn px-10 py-4 text-xl flex items-center gap-3">
+                        Open Toy Box <span>🎁</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: WELCOME DIRECTIVE -->
+        <section class="slide">
+            <div class="page-content">
+                <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-sm accent-text text-center">Directive 01</h2>
+                <h1 class="text-4xl md:text-5xl font-display uppercase mb-10 text-center">Welcome, Sheriff</h1>
+                
+                <div class="toy-panel p-6 md:p-10 max-w-4xl mx-auto w-full text-lg md:text-xl leading-relaxed text-left">
+                    <p class="mb-6 font-bold text-2xl border-b-2 border-[var(--border-color)] pb-4 text-center">This class debates Nostalgia vs. Digital Addiction.</p>
+                    <p class="mb-6">Your Pre-Intermediate (A2/B1) student will explore the conflict between classic imaginative play and modern 'screen time' culture.</p>
+                    <div class="bg-[var(--bg-color)]/20 p-6 rounded-2xl border-2 border-[var(--border-color)]">
+                        <h3 class="font-display uppercase text-lg mb-3 accent-text tracking-widest">Grammar Targets:</h3>
+                        <ul class="list-none pl-2 font-bold text-base md:text-lg space-y-3 opacity-90">
+                            <li class="flex items-center gap-2"><span class="text-2xl">⏳</span> <strong>Present Perfect Continuous:</strong> (Ex: "We have been working...").</li>
+                            <li class="flex items-center gap-2"><span class="text-2xl">⚖️</span> <strong>Comparatives:</strong> Debating which is better (Ex: "Tech is more useful").</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: THE ANTAGONIST -->
+        <section class="slide">
+            <div class="page-content">
+                <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-sm accent-text text-center">Dossier</h2>
+                <h1 class="text-4xl md:text-5xl font-display uppercase mb-10 text-center">The Antagonist</h1>
+                
+                <div class="toy-panel p-8 md:p-10 max-w-4xl mx-auto w-full flex flex-col md:flex-row gap-8 items-center border-l-8 border-gray-800">
+                    <div class="w-48 h-64 bg-gray-900 border-4 border-gray-700 rounded-3xl flex flex-col items-center justify-center shrink-0 shadow-2xl relative overflow-hidden">
+                        <div class="w-full h-full bg-blue-500 opacity-20 absolute top-0 left-0 animate-pulse"></div>
+                        <span class="text-6xl z-10 drop-shadow-[0_0_15px_rgba(56,189,248,0.8)] text-white">🤖</span>
+                        <div class="w-10 h-2 bg-gray-700 rounded-full mt-8 z-10"></div>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-3xl md:text-4xl font-display mb-4 text-gray-800">The "Lily" Device</h3>
+                        <p class="text-sm font-bold uppercase tracking-widest mb-4 opacity-60">Status: Currently distracting Bonnie.</p>
+                        <p class="text-lg md:text-xl leading-relaxed mb-4 font-medium">
+                            It's not a plastic toy. It's a sleek, glowing tablet controlled by an AI named Lily.
+                        </p>
+                        <p class="text-base md:text-lg font-bold border-l-4 border-gray-800 pl-4 py-2 bg-gray-100 rounded">
+                            Traits: Distracting, Highly Addictive, Smart, Sterile.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: THE LEXICON (WOODEN BLOCKS) -->
+        <section class="slide">
+            <div class="page-content">
+                <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-sm accent-text text-center">Vocabulary</h2>
+                <h1 class="text-4xl md:text-5xl font-display uppercase mb-8 text-center">Analog vs. Digital</h1>
+                <p class="text-center text-lg mb-8 opacity-80 font-bold max-w-2xl mx-auto">Click the wooden blocks to reveal the meanings.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full">
+                    <div class="wooden-block p-6 text-center" onclick="this.classList.toggle('open')">
+                        <h3 class="font-display text-2xl uppercase tracking-widest mb-2 text-amber-950">Screen Time</h3>
+                        <div class="reveal-content text-left">
+                            <p class="text-lg mb-2 font-bold opacity-90 text-amber-950">The amount of time spent looking at a device.</p>
+                            <p class="text-base italic opacity-80 text-amber-900">"Bonnie's screen time is over."</p>
+                        </div>
+                    </div>
+                    <div class="wooden-block p-6 text-center" onclick="this.classList.toggle('open')">
+                        <h3 class="font-display text-2xl uppercase tracking-widest mb-2 text-amber-950">Abandoned</h3>
+                        <div class="reveal-content text-left">
+                            <p class="text-lg mb-2 font-bold opacity-90 text-amber-950">Left behind, forgotten.</p>
+                            <p class="text-base italic opacity-80 text-amber-900">"We are finding more abandoned toys every day."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: GRAMMAR 1 -->
+        <section class="slide">
+            <div class="page-content">
+                <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-sm accent-text text-center">Grammar Focus</h2>
+                <h1 class="text-4xl md:text-5xl font-display uppercase mb-10 text-center">Present Perfect Cont.</h1>
+                
+                <div class="toy-panel p-8 md:p-10 max-w-4xl mx-auto w-full text-center">
+                    <p class="text-xl md:text-2xl font-bold mb-6">Use this tense for actions that started in the past and are <strong class="accent-text uppercase underline">still happening</strong> right now.</p>
+                    
+                    <div class="bg-[var(--bg-color)]/10 p-6 rounded-2xl border-4 border-dashed border-[var(--border-color)] inline-block mt-4 mb-6">
+                        <p class="text-2xl md:text-3xl font-display mb-2">Subject + Have/Has + Been + Verb(ING)</p>
+                    </div>
+                    
+                    <div class="text-left border-l-4 border-accent pl-4">
+                        <p class="text-xl italic font-bold">"We <span class="text-accent">have been working</span> all summer to save her."</p>
+                        <p class="text-sm font-bold uppercase tracking-widest mt-2 opacity-60">Did they start in the past? Yes. Are they still working? Yes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 6: THE SCREEN TIME ACTIVATION (WOW MECHANIC) -->
+        <section class="slide">
+            <div class="page-content">
+                <div class="w-full max-w-4xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                    <span class="text-8xl mb-6 block drop-shadow-md">⚠️</span>
+                    <h2 class="font-base font-bold tracking-widest mb-4 uppercase text-sm accent-text animate-pulse">Critical Action Required</h2>
+                    <h1 class="text-5xl md:text-7xl font-display uppercase mb-10">Digital Invasion</h1>
+                    
+                    <p class="text-xl md:text-2xl font-bold mb-12 opacity-90 max-w-2xl">
+                        "The technology is taking over the room. Bonnie's screen time is over, but the device won't let her go."
+                    </p>
+                    
+                    <button onclick="triggerTechEvent()" class="toy-btn px-8 md:px-12 py-5 md:py-6 text-2xl md:text-3xl shadow-[0_10px_0_#990000] hover:shadow-[0_5px_0_#990000] active:shadow-none bg-red-600 border-none w-full max-w-md animate-bounce" id="tech-btn">
+                        Activate "LILY" Device
+                    </button>
+                    <p class="text-xs font-bold opacity-60 uppercase tracking-widest mt-6">Student: Click to initiate screen time.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- THEME SHIFTS TO DIGITAL BLUE / DARK HERE   -->
+        <!-- ========================================== -->
+
+        <!-- PAGE 7: SCREENING PREP (DIGITAL MODE) -->
+        <section class="slide text-center">
+            <div class="page-content">
+                <div class="max-w-4xl mx-auto flex flex-col items-center w-full">
+                    <span class="text-8xl mb-8 block drop-shadow-[0_0_20px_#38bdf8]">🌐</span>
+                    <h2 class="font-base font-bold tracking-widest mb-4 uppercase text-sm accent-text">Video Evidence</h2>
+                    <h1 class="text-5xl md:text-7xl font-display uppercase mb-8">Screening Prep</h1>
+                    <div class="toy-panel p-8 md:p-10 max-w-2xl border-l-8 border-l-accent text-lg md:text-xl leading-relaxed text-left shadow-[0_0_30px_rgba(56,189,248,0.2)] w-full">
+                        <p class="mb-4 font-bold">> Watch the official trailer.</p>
+                        <p class="mb-4">> Pay attention to how the classic toys react to the tablet.</p>
+                        <p>> Listen to the AI's cold, polite voice.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 8: THE TRAILER -->
+        <section class="slide h-full">
+            <div class="page-content w-full h-full">
+                <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-sm accent-text text-center">Surveillance Feed</h2>
+                <h1 class="text-4xl md:text-5xl font-display uppercase mb-6 text-center">Toy Story 5: Trailer</h1>
+                
+                <div class="w-full max-w-4xl mx-auto rounded-xl overflow-hidden border-4 border-accent bg-black shadow-[0_0_50px_rgba(56,189,248,0.3)] relative aspect-video shrink-0">
+                    <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/c51ND9Hdbw0?rel=0" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 9: THE GREAT DEBATE (SCALE MINIGAME) -->
+        <section class="slide">
+            <div class="page-content">
+                <h2 class="font-base font-bold tracking-widest mb-2 uppercase text-sm accent-text text-center">Interactive Challenge</h2>
+                <h1 class="text-4xl md:text-5xl font-display uppercase mb-4 text-center">The Great Debate</h1>
+                <p class="text-center text-lg mb-10 opacity-80 font-bold max-w-2xl mx-auto">Click the sentences to balance the scale with the correct Comparative.</p>
+
+                <div class="w-full max-w-4xl mx-auto">
+                    <!-- Visual Scale -->
+                    <div class="scale-container mx-auto max-w-md">
+                        <div class="scale-arm" id="s-arm">
+                            <div class="scale-plate left"><span class="scale-item">🧸</span></div>
+                            <div class="scale-plate right"><span class="scale-item">📱</span></div>
+                        </div>
+                        <div class="scale-pivot"></div>
+                    </div>
+
+                    <div class="space-y-4 text-lg md:text-xl font-bold mt-8">
+                        <button class="w-full p-6 text-left toy-panel border-2 hover:border-accent transition-all flex flex-col md:flex-row md:items-center justify-between gap-4" onclick="balanceScale(-15, this, 'more addictive')">
+                            <span>1. Tablets are (addictive) than action figures.</span>
+                            <span class="text-accent hidden ans md:text-right">> MORE ADDICTIVE</span>
+                        </button>
+                        <button class="w-full p-6 text-left toy-panel border-2 hover:border-accent transition-all flex flex-col md:flex-row md:items-center justify-between gap-4" onclick="balanceScale(15, this, 'healthier')">
+                            <span>2. Playing outside is (healthy) than looking at screens.</span>
+                            <span class="text-accent hidden ans md:text-right">> HEALTHIER</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 10: END OF SAMPLE (CTA) -->
+        <section class="slide">
+            <div class="page-content text-center">
+                <div class="w-full max-w-2xl toy-panel p-10 md:p-14 border-4 border-accent shadow-[0_0_50px_rgba(56,189,248,0.3)]">
+                    <span class="text-7xl mb-6 block drop-shadow-[0_0_15px_rgba(56,189,248,0.8)]">🚀</span>
+                    <h1 class="text-4xl md:text-5xl font-display uppercase mb-6 text-white">End of Sample</h1>
+                    <p class="text-xl mb-8 font-bold text-gray-300 leading-relaxed">
+                        This is just a sneak peek! The full <strong class="text-accent">25-page Masterclass</strong> includes deep script analysis, voice acting booths, full roleplays, and a complete interactive Homework App for your students.
+                    </p>
+                    <button class="toy-btn px-8 py-4 text-xl w-full hover:scale-105" onclick="alert('Redirecting to WOLFLIX subscription page...')">
+                        JOIN WOLFLIX TODAY
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM BAR (Pagination) -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 toy-panel rounded-none border-t-4 border-b-0 border-l-0 border-r-0 border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000" style="cursor: default;">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-bold text-xl tracking-[0.1em] uppercase accent-text font-display">WOLFLIX</span>
+            <span class="text-sm uppercase tracking-widest border-l-2 border-[var(--border-color)] pl-2 opacity-70 font-bold">Sample Version</span>
+        </div>
+
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" class="w-10 h-10 flex items-center justify-center border-4 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-[var(--btn-text)] transition-colors bg-[var(--bg-color)]/20" title="Previous Phase">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="w-32 bg-black/20 h-3 rounded-full overflow-hidden border-2 border-[var(--border-color)]">
+                <div id="lcd-prog" class="h-full bg-[var(--accent)] w-0 transition-all duration-300 shadow-[0_0_10px_var(--accent)]"></div>
+            </div>
+            <button onclick="nextSlide()" class="w-10 h-10 flex items-center justify-center border-4 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-[var(--btn-text)] transition-colors bg-[var(--bg-color)]/20" title="Next Phase">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 text-right font-display font-bold tracking-widest uppercase text-lg md:text-xl">
+            Page <span id="page-num" class="accent-text ml-1">01</span> <span class="opacity-50 text-sm">/ 10</span>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OUT NOTEPAD -->
+    <aside id="notepad-panel" class="fixed top-16 right-0 w-full max-w-md h-[calc(100vh-9rem)] bg-[var(--bg-color)] border-l-8 border-[var(--border-color)] z-50 translate-x-full flex flex-col shadow-[-10px_0px_50px_rgba(0,0,0,0.5)] transition-transform duration-500 text-[var(--text-main)]">
+        <div class="p-4 border-b-4 border-[var(--border-color)] bg-[var(--panel-bg)] flex justify-between items-center">
+            <h2 class="font-display font-black uppercase tracking-widest text-lg flex items-center gap-2 accent-text">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                Teacher's Notes
+            </h2>
+            <button onclick="toggleNotepad()" class="text-muted hover:text-accent font-black text-2xl px-2">✕</button>
+        </div>
+        <textarea class="flex-1 w-full bg-transparent p-6 font-base font-bold text-xl leading-relaxed outline-none resize-none placeholder:opacity-50" placeholder="Type your class notes or student feedback here..."></textarea>
+    </aside>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length; // Will be 10
+
+        function updateUI() {
+            document.getElementById('page-num').innerText = (currentSlide + 1).toString().padStart(2, '0');
+            
+            const prog = document.getElementById('lcd-prog');
+            if(totalSlides > 1) prog.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+            
+            // Ativa Tech Mode a partir da página 7 (índice 6)
+            if (currentSlide >= 6 && !document.body.classList.contains('theme-tech')) {
+                document.body.classList.add('theme-tech');
+            } else if (currentSlide < 5 && document.body.classList.contains('theme-tech')) {
+                document.body.classList.remove('theme-tech');
+                const techBtn = document.getElementById('tech-btn');
+                if(techBtn) techBtn.disabled = false;
+            }
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        window.nextSlide = nextSlide;
+        window.prevSlide = prevSlide;
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- 2. Fullscreen & Panels ---
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            try {
+                if (!doc.fullscreenElement) {
+                    const promise = req ? req.call(docEl) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                } else {
+                    const promise = exit ? exit.call(doc) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                }
+            } catch (err) { console.warn(err); }
+        }
+
+        function toggleNotepad() {
+            document.getElementById('notepad-panel').classList.toggle('translate-x-full');
+        }
+
+        // --- 3. Praise System ---
+        function triggerPraise(textHTML) {
+            const popup = document.getElementById('praise-popup');
+            const textContainer = document.getElementById('praise-text');
+            
+            textContainer.innerHTML = textHTML;
+            popup.classList.remove('hidden');
+            popup.classList.add('praise-anim');
+            
+            setTimeout(() => {
+                popup.classList.remove('praise-anim');
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // --- 4. THE TECH INVASION EVENT (Transition) ---
+        function triggerTechEvent() {
+            const btn = document.getElementById('tech-btn');
+            if(btn) btn.disabled = true;
+            
+            const flash = document.getElementById('tech-flash');
+            if(flash) flash.classList.add('tech-strike');
+            
+            // Troca o tema visual no meio do flash
+            setTimeout(() => {
+                document.body.classList.remove('theme-toy');
+                document.body.classList.add('theme-tech');
+            }, 500);
+
+            // Avança slide automaticamente
+            setTimeout(() => {
+                if(flash) flash.classList.remove('tech-strike');
+                nextSlide(); 
+            }, 1500);
+        }
+
+        // --- 5. Minigame: Scale Balance ---
+        function balanceScale(rotation, btn, ans) {
+            const arm = document.getElementById('s-arm');
+            arm.style.transform = `rotate(${rotation}deg)`;
+            
+            const container = btn.parentElement;
+            container.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-accent');
+                const answerSpan = b.querySelector('.ans');
+                if(answerSpan) answerSpan.classList.add('hidden');
+            });
+            
+            btn.classList.add('border-accent');
+            const answerSpan = btn.querySelector('.ans');
+            if(answerSpan) {
+                answerSpan.classList.remove('hidden');
+                answerSpan.innerText = `> ${ans.toUpperCase()}`;
+            }
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
